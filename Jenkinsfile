@@ -10,7 +10,7 @@ pipeline {
 
         stage('Build Docker Image') {
             steps {
-                sh 'docker build -t test-jenkins .'
+                sh 'docker build -f jenkins/test/Dockerfile -t test-jenkins .'
             }
         }
 
