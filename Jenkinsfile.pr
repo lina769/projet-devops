@@ -1,0 +1,70 @@
+
+pipeline {
+    agent any
+
+    stages {
+
+        stage('Checkout') {
+            steps {
+                echo 'Recuperation du code depuis GitHub'
+                checkout scm
+            }
+        }
+
+        stage('Setup') {
+            steps {
+                echo 'Preparation de l environnement'
+                sh 'mkdir -p reports'
+                sh 'docker --version'
+                sh 'make --version'
+            }
+        }
+
+        stage('Build') {
+            parallel {
+                stage('Build Python 3.10') {
+                    steps {
+                        sh 'make build RUNTIME=3.10 > reports/build-3.10.log 2>&1'
+                    }
+                }
+
+                stage('Build Python 3.11') {
+                    steps {
+                        sh 'make build RUNTIME=3.11 > reports/build-3.11.log 2>&1'
+                    }
+                }
+            }
+        }
+
+        stage('Run') {
+            steps {
+                sh 'make run RUNTIME=3.10 HOST_PORT=5000'
+                sh 'make run RUNTIME=3.11 HOST_PORT=5001'
+            }
+        }
+
+        stage('Smoke Test') {
+            steps {
+                sh 'make smoke RUNTIME=3.10 HOST_PORT=5000'
+                sh 'cp reports/smoke-results.txt reports/smoke-3.10.txt'
+
+                sh 'make smoke RUNTIME=3.11 HOST_PORT=5001'
+                sh 'cp reports/smoke-results.txt reports/smoke-3.11.txt'
+            }
+        }
+
+        stage('Archive Artifacts') {
+            steps {
+                archiveArtifacts artifacts: 'reports/*'
+            }
+        }
+    }
+
+    post {
+        always {
+            echo 'Nettoyage des ressources Docker'
+            sh 'make clean RUNTIME=3.10 || true'
+            sh 'make clean RUNTIME=3.11 || true'
+        }
+    }
+}
