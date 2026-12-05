@@ -3,7 +3,6 @@ pipeline {
     agent any
 
     stages {
-
         stage('Checkout') {
             steps {
                 echo 'Recuperation du code depuis GitHub'
@@ -14,9 +13,9 @@ pipeline {
         stage('Setup') {
             steps {
                 echo 'Preparation de l environnement'
-                sh 'mkdir -p reports'
                 sh 'docker --version'
                 sh 'make --version'
+                sh 'mkdir -p reports'
             }
         }
 
@@ -45,24 +44,26 @@ pipeline {
 
         stage('Smoke Test') {
             steps {
-                sh 'make smoke RUNTIME=3.10 HOST_PORT=5000'
+                sh 'bash scripts/smoke.sh http://host.docker.internal:5000'
                 sh 'cp reports/smoke-results.txt reports/smoke-3.10.txt'
 
-                sh 'make smoke RUNTIME=3.11 HOST_PORT=5001'
+                sh 'bash scripts/smoke.sh http://host.docker.internal:5001'
                 sh 'cp reports/smoke-results.txt reports/smoke-3.11.txt'
             }
         }
 
         stage('Archive Artifacts') {
             steps {
-                archiveArtifacts artifacts: 'reports/*'
+                archiveArtifacts artifacts: 'reports/*', allowEmptyArchive: true
             }
         }
     }
 
     post {
         always {
-            echo 'Nettoyage des ressources Docker'
+            sh 'mkdir -p reports'
+            sh "echo 'Build ${env.BUILD_NUMBER} - ${env.JOB_NAME} - resultat ${currentBuild.currentResult}' > reports/pipeline-report.txt"
+            archiveArtifacts artifacts: 'reports/*', allowEmptyArchive: true
             sh 'make clean RUNTIME=3.10 || true'
             sh 'make clean RUNTIME=3.11 || true'
         }
