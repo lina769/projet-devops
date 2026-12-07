@@ -8,7 +8,7 @@ app = Flask(__name__)
 @app.route("/")
 def index():
     return jsonify(
-        message="API de gestion des produits - en ligne",
+        message="API de gestion des produits - TEST",
         python=platform.python_version(),
     )
 
