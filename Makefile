@@ -18,4 +18,4 @@ smoke:
 clean:
 	-docker rm -f $(CONTAINER)
 	-docker rmi $(IMAGE):$(RUNTIME)
-
+#fichier contient les differents commandes qui automatise les teches 
