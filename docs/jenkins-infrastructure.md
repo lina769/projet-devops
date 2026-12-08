@@ -1,132 +1,70 @@
-\# Documentation — Jenkins et infrastructure
+# Documentation - Jenkins et infrastructure
 
+## 1. Objectif
 
+Mettre en place Jenkins avec Docker afin d'automatiser l'execution du pipeline du projet DevOps.
 
-\## 1. Objectif
+## 2. Lancement de Jenkins avec Docker Compose
 
+Jenkins est execute dans un conteneur Docker.
 
+- Image de base : `jenkins/jenkins:lts`
+- Port Jenkins : `8081`
+- Port agent Jenkins : `50000`
+- Volume persistant : `jenkins_home`
 
-Mettre en place Jenkins avec Docker afin d'automatiser l'exécution du pipeline du projet DevOps.
-
-
-
-\## 2. Lancement de Jenkins avec Docker Compose
-
-
-
-Jenkins est exécuté dans un conteneur Docker.
-
-
-
-\- Image : `jenkins/jenkins:lts`
-
-\- Port Jenkins : `8081`
-
-\- Port agent Jenkins : `50000`
-
-\- Volume persistant : `jenkins\_home`
-
-
-
-URL d'accès : `http://localhost:8081`
-
-
+URL d'acces : `http://localhost:8081`
 
 Commande de lancement :
 
-
-
 ```bash
-
-docker compose -f jenkins/docker-compose.yml up -d
-
+docker compose -f jenkins/docker-compose.yml up -d --build
 ```
 
+## 3. Integration de Docker avec Jenkins
 
-
-\## 3. Intégration de Docker avec Jenkins
-
-
-
-Docker est connecté à Jenkins à travers le socket :
-
-
+Docker est connecte a Jenkins a travers le socket :
 
 `/var/run/docker.sock`
 
+Le client Docker est installe dans le conteneur Jenkins pour executer les commandes Docker depuis le pipeline.
 
+docker, make et curl sont installes dans l'image grace a `jenkins/Dockerfile`.
 
-Le client Docker a été installé dans le conteneur Jenkins pour exécuter les commandes Docker depuis le pipeline.
-
-
-
-Vérification :
-
-
+Verifications :
 
 ```bash
-
 docker exec jenkins docker version
-
+docker exec jenkins make --version
+docker exec jenkins curl --version
 ```
 
+## 4. Pipeline Jenkins
 
+Le fichier `Jenkinsfile` contient trois etapes :
 
-\## 4. Pipeline Jenkins
+1. Test du fonctionnement de Jenkins.
+2. Construction de l'image Docker.
+3. Execution du conteneur Docker.
 
-
-
-Le fichier `Jenkinsfile` contient trois étapes :
-
-
-
-1\. Test du fonctionnement de Jenkins.
-
-2\. Construction de l'image Docker.
-
-3\. Exécution du conteneur Docker.
-
-
-
-Commandes utilisées :
-
-
+Commandes utilisees :
 
 ```bash
-
-docker build -t test-jenkins .
-
+docker build -f jenkins/test/Dockerfile -t test-jenkins .
 docker run --rm test-jenkins
-
 ```
 
+## 5. Resultat des tests
 
+Les tests ont confirme que :
 
-\## 5. Résultat des tests
+- Jenkins recupere le code depuis GitHub.
+- Le pipeline s'execute correctement.
+- L'image Docker est construite avec succes.
+- Le conteneur Docker fonctionne depuis Jenkins.
 
+Resultat final : `Finished: SUCCESS`
 
+## 6. Conclusion
 
-Les tests ont confirmé que :
-
-
-
-\- Jenkins récupère le code depuis GitHub.
-
-\- Le pipeline s'exécute correctement.
-
-\- L'image Docker est construite avec succès.
-
-\- Le conteneur Docker fonctionne depuis Jenkins.
-
-
-
-Résultat final : `Finished: SUCCESS`
-
-
-
-\## 6. Conclusion
-
-
-
-L'intégration entre GitHub, Jenkins et Docker a été réalisée et testée avec succès.
-
+L'integration entre GitHub, Jenkins et Docker a ete realisee et testee avec succes.
