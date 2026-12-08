@@ -18,4 +18,3 @@ smoke:
 clean:
 	-docker rm -f $(CONTAINER)
 	-docker rmi $(IMAGE):$(RUNTIME)
-	
